@@ -36,6 +36,29 @@ access to any online repository to verify in full.
 
 ---
 
+## Runtime environment
+
+Phase 1 walkthroughs ran entirely on a single local machine. This snapshot contains no
+hosted deployment — no container image, no cloud service, no database. That is a
+property of the Phase 1 design rather than an omission: the four runs were enacted
+in-session by the researcher, with all data written to the local filesystem.
+
+| Layer | Implementation |
+|---|---|
+| FSM observer, event capture, logging | Python 3.10+, standard library plus PyYAML |
+| Backend | FastAPI + uvicorn, WebSocket to the browser, bound to localhost |
+| Frontend | React 18 + TypeScript, built with Vite; framer-motion for transitions |
+| LLM (Wizard and Interviewer) | Local Ollama serving `qwen2.5:14b-instruct-q4_K_M` |
+| Output post-processing | `opencc-python-reimplemented` (s2twp, Taiwan localization) |
+| Keystroke capture | `pynput` |
+| Storage | Local filesystem — CSV and JSONL under `runs/` |
+
+Hosted deployment — container image, managed Postgres, remote participant sessions —
+belongs to Phase 2 and is deliberately absent here. See
+[CHANGES_SINCE_PAPER.md](CHANGES_SINCE_PAPER.md).
+
+---
+
 ## Quick verification
 
 Requires Python 3.10+. Neither script needs an LLM endpoint or network access — both

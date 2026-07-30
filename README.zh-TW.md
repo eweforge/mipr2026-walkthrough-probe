@@ -25,59 +25,24 @@ Co-Ideation: A Walkthrough Probe of Behavioral Trajectories
 
 ---
 
-## 目錄結構
+## 執行環境
 
-```
-├── README.md                          英文版
-├── README.zh-TW.md                    ← 本檔
-├── CHANGES_SINCE_PAPER.md             投稿後這份程式碼還改了什麼
-├── CHANGES_SINCE_PAPER.zh-TW.md       同上，繁體中文
-└── walkthrough_protocol/              走查工具與資料（相對路徑保持原狀，可直接執行）
-    ├── harness/                       核心 instrument
-    │   ├── fsm_observer.py            八狀態 FSM（論文 Fig 2）
-    │   ├── event_capture.py           事件擷取（E001–E007）
-    │   ├── llm_wizard.py              Wizard 介入生成
-    │   ├── llm_interviewer.py         走查後訪談
-    │   ├── logger.py                  雙格式日誌（CSV + JSONL）
-    │   ├── task_interface.py          任務介面
-    │   ├── web/                       WebSocket server + session 管理
-    │   └── config/                    論文 Table II 的全部參數
-    ├── frontend/                      走查 web UI（React + TypeScript）
-    ├── runs/                          4 場走查的原始日誌 + 研究者標註審閱
-    ├── verify_rq2.py                  RQ2 三標準驗證腳本
-    ├── audit_missing_transitions.py   LCS audit 腳本
-    └── *.md                           走查協定與實作設計文件
-```
+Phase 1 四場走查全在單一台本機執行完畢。本快照不含任何託管部署 —— 沒有容器映像、
+沒有雲端服務、沒有資料庫。這是 Phase 1 設計本身的性質，而非缺漏：四場走查由研究者
+當場扮演 persona 執行，所有資料寫入本機檔案系統。
 
----
-
-## 論文元素 → 程式碼對照
-
-| 論文位置 | 對應檔案 |
+| 層 | 實作 |
 |---|---|
-| Fig 1 System architecture | `harness/main.py`、`harness/web/server.py`、`harness/web/walkthrough_session.py` |
-| Fig 2 八狀態十四轉移 FSM | `harness/fsm_observer.py`（`FSMState` 列舉 L23-31；`CANONICAL_TRANSITIONS` L37-52） |
-| Table I Persona 建構規則 | `walkthrough_protocol_design_2026-05-18.md` |
-| **Table II A. LLM Reproducibility Lock** | `harness/config/reproducibility_lock.yaml` |
-| **Table II B. 8 Puzzle Variables** | `harness/config/puzzle_vars_default.yaml` L4-13 |
-| **Table II C. Wizard Rate-Limiting** | `harness/config/puzzle_vars_default.yaml` L16-17 |
-| **Table II D. Additional Thresholds** | `harness/config/puzzle_vars_default.yaml` L32-47 |
-| Table III 事件分類 E001–E007 | `harness/event_capture.py`、`harness/fsm_observer.py` |
-| §III Wizard / Interviewer / Recorder 角色 | `harness/llm_wizard.py`、`harness/llm_interviewer.py`、`harness/logger.py` |
-| §III 雙格式日誌（CSV + JSONL） | `harness/logger.py` |
-| §III LCS（Logic Correction Sheet） | `runs/_pdf_source.md`、`audit_missing_transitions.py` |
-| §IV O-01~O-07 證據 | `runs/run_P0{1,2}_{baseline,intervention}_2026-05-19/` |
-| §IV 研究者標註（三角驗證之一） | `runs/p01_review/`、`runs/p02_review/` |
-| Fig 3 走查軌跡 | 資料來源為 `runs/*/walkthrough_log.jsonl` 的事件時間戳；圖本身以 drawio 手繪，無產圖腳本，故不隨附 |
+| FSM observer、事件擷取、日誌 | Python 3.10+，標準函式庫加 PyYAML |
+| 後端 | FastAPI + uvicorn，以 WebSocket 與瀏覽器通訊，綁定 localhost |
+| 前端 | React 18 + TypeScript，以 Vite 建置；轉場用 framer-motion |
+| LLM（Wizard 與 Interviewer） | 本機 Ollama，模型 `qwen2.5:14b-instruct-q4_K_M` |
+| 輸出後處理 | `opencc-python-reimplemented`（s2twp，台灣用語轉換） |
+| 按鍵擷取 | `pynput` |
+| 儲存 | 本機檔案系統 —— `runs/` 下的 CSV 與 JSONL |
 
-### Table II 逐項核對結果
-
-打包時已逐格比對論文 Table II 與 `harness/config/`：**全部相符，無差異**。
-
-涵蓋 model（`qwen2.5:14b-instruct`）、temperature（0）、seed（42）、
-top_p / top_k / num_predict（1.0 / 1 / 150）、post_processing（opencc）、
-prompt_version（v1.0）、8 個 puzzle variables、Wizard rate-limiting、
-以及 D 區四項 additional thresholds。
+託管部署（容器映像、代管 Postgres、遠端受試者場次）屬 Phase 2，在此刻意不納入，
+見 [CHANGES_SINCE_PAPER.zh-TW.md](CHANGES_SINCE_PAPER.zh-TW.md)。
 
 ---
 
@@ -142,6 +107,62 @@ python run_walkthrough_web.py                 # 後端（另開終端）
 ```
 
 需自備 LLM 端點；本快照使用本機 Ollama + `qwen2.5:14b-instruct-q4_K_M`。
+
+---
+
+## 論文元素 → 程式碼對照
+
+| 論文位置 | 對應檔案 |
+|---|---|
+| Fig 1 System architecture | `harness/main.py`、`harness/web/server.py`、`harness/web/walkthrough_session.py` |
+| Fig 2 八狀態十四轉移 FSM | `harness/fsm_observer.py`（`FSMState` 列舉 L23-31；`CANONICAL_TRANSITIONS` L37-52） |
+| Table I Persona 建構規則 | `walkthrough_protocol_design_2026-05-18.md` |
+| **Table II A. LLM Reproducibility Lock** | `harness/config/reproducibility_lock.yaml` |
+| **Table II B. 8 Puzzle Variables** | `harness/config/puzzle_vars_default.yaml` L4-13 |
+| **Table II C. Wizard Rate-Limiting** | `harness/config/puzzle_vars_default.yaml` L16-17 |
+| **Table II D. Additional Thresholds** | `harness/config/puzzle_vars_default.yaml` L32-47 |
+| Table III 事件分類 E001–E007 | `harness/event_capture.py`、`harness/fsm_observer.py` |
+| §III Wizard / Interviewer / Recorder 角色 | `harness/llm_wizard.py`、`harness/llm_interviewer.py`、`harness/logger.py` |
+| §III 雙格式日誌（CSV + JSONL） | `harness/logger.py` |
+| §III LCS（Logic Correction Sheet） | `runs/_pdf_source.md`、`audit_missing_transitions.py` |
+| §IV O-01~O-07 證據 | `runs/run_P0{1,2}_{baseline,intervention}_2026-05-19/` |
+| §IV 研究者標註（三角驗證之一） | `runs/p01_review/`、`runs/p02_review/` |
+| Fig 3 走查軌跡 | 資料來源為 `runs/*/walkthrough_log.jsonl` 的事件時間戳；圖本身以 drawio 手繪，無產圖腳本，故不隨附 |
+
+### Table II 逐項核對結果
+
+打包時已逐格比對論文 Table II 與 `harness/config/`：**全部相符，無差異**。
+
+涵蓋 model（`qwen2.5:14b-instruct`）、temperature（0）、seed（42）、
+top_p / top_k / num_predict（1.0 / 1 / 150）、post_processing（opencc）、
+prompt_version（v1.0）、8 個 puzzle variables、Wizard rate-limiting、
+以及 D 區四項 additional thresholds。
+
+---
+
+## 目錄結構
+
+```
+├── README.md                          英文版
+├── README.zh-TW.md                    ← 本檔
+├── CHANGES_SINCE_PAPER.md             投稿後這份程式碼還改了什麼
+├── CHANGES_SINCE_PAPER.zh-TW.md       同上，繁體中文
+└── walkthrough_protocol/              走查工具與資料（相對路徑保持原狀，可直接執行）
+    ├── harness/                       核心 instrument
+    │   ├── fsm_observer.py            八狀態 FSM（論文 Fig 2）
+    │   ├── event_capture.py           事件擷取（E001–E007）
+    │   ├── llm_wizard.py              Wizard 介入生成
+    │   ├── llm_interviewer.py         走查後訪談
+    │   ├── logger.py                  雙格式日誌（CSV + JSONL）
+    │   ├── task_interface.py          任務介面
+    │   ├── web/                       WebSocket server + session 管理
+    │   └── config/                    論文 Table II 的全部參數
+    ├── frontend/                      走查 web UI（React + TypeScript）
+    ├── runs/                          4 場走查的原始日誌 + 研究者標註審閱
+    ├── verify_rq2.py                  RQ2 三標準驗證腳本
+    ├── audit_missing_transitions.py   LCS audit 腳本
+    └── *.md                           走查協定與實作設計文件
+```
 
 ---
 
