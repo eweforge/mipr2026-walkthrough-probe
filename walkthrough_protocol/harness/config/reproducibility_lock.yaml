@@ -1,0 +1,78 @@
+# Reproducibility lock - locked 2026-05-18 (revision: switched from Llama 3.1 8B to Qwen 14B + OpenCC)
+# All LLM calls use these settings. Any change requires bumping prompt_version.
+
+model: qwen2.5:14b-instruct-q4_K_M
+temperature: 0                       # load-bearing for determinism (greedy decoding)
+seed: 42                             # redundant with temp=0 but explicit
+top_p: 1.0                           # redundant with temp=0 but explicit
+top_k: 1                             # forces single-token choice
+num_predict: 150                     # Ollama uses num_predict (not max_tokens)
+
+# Post-processing pipeline (applied to every LLM output BEFORE display/logging final form)
+post_processing:
+  - name: opencc_s2twp
+    library: opencc-python-reimplemented==0.1.7
+    mode: s2twp
+    description: |
+      Simplified Chinese → Traditional Chinese (Taiwan localization).
+      Converts characters AND region-specific vocabulary (e.g., 网络→網路, 软件→軟體).
+      Rule-based and deterministic; does not affect reproducibility.
+
+prompt_version: v1.0
+locked_at: 2026-05-18
+locked_by: stella_jheng
+smoke_test_pass: true
+smoke_test_results: |
+  All samples ran through Qwen 2.5 14B + OpenCC s2twp pipeline.
+
+  Sample 1 (STRESS_FRUSTRATION text):
+    raw:   或許可以思考一下，遠端工作者如何通過環境訊號來維持工作與生活的平衡？
+    final: 或許可以思考一下，遠端工作者如何透過環境訊號來維持工作與生活的平衡？
+    criteria: 流暢=PASS/建議=PASS/角度=PASS/長度=PASS  → PASS
+    notes: OpenCC converted 通過→透過 (Taiwan preferred form). Reframe: shifts from "what signals" to work-life balance angle.
+
+  Sample 2 (STRESS_HESITATION text):
+    raw:   可以思考一下遠端工作者與工作環境之間的聯繫是怎樣影響工作的，比如說，哪些因素會讓他們感到更加投入和高效呢？
+    final: 可以思考一下遠端工作者與工作環境之間的聯絡是怎樣影響工作的，比如說，哪些因素會讓他們感到更加投入和高效呢？
+    criteria: 流暢=PASS/建議=PASS/角度=PASS/長度=PASS  → PASS
+    notes: OpenCC converted 聯繫→聯絡 (minor vocab difference; readable). Reframe: shifts from "what signals" to worker-environment connection effect on engagement. 比如說 is a conversational softener, not an actual list.
+
+  Sample 3 (STRESS_FAILURE text):
+    raw:   或許可以思考一下，遠端工作者與外界溝通時最需要傳達的是哪些信息？這些信息如何影響他們的工作環境和氛圍？
+    final: 或許可以思考一下，遠端工作者與外界溝通時最需要傳達的是哪些資訊？這些資訊如何影響他們的工作環境和氛圍？
+    criteria: 流暢=PASS/建議=PASS/角度=PASS/長度=PASS  → PASS
+    notes: OpenCC converted 信息→資訊 (correct Taiwan term). Reframe: pivots from inward signals to outward communication — genuine perspective shift.
+
+  Sample 4 (STRESS_FRUSTRATION sketch):
+    raw:   試著將遠端工作的環境視為一個生態系統，思考哪些元素是這個系統中其他部分依賴的基石。\n從噪音的角度來看，什麼聲音會干擾你的專注力？反之，哪種聲音能幫助你集中精神？\n想像自己在不同國家工作，周圍的文化和時差如何影響你的工作效率？
+    final: 試著將遠端工作的環境視為一個生態系統，思考哪些元素是這個系統中其他部分依賴的基石。\n從噪音的角度來看，什麼聲音會干擾你的專注力？反之，哪種聲音能幫助你集中精神？\n想像自己在不同國家工作，周圍的文化和時差如何影響你的工作效率？
+    criteria: 流暢=PASS/建議=PASS/角度=PASS/長度=PASS  → PASS
+    notes: No OpenCC conversion needed (output already Traditional). Ecosystem metaphor + sound angle + cross-country imagination are all genuine reframes. 3 sentences within limit. Modality note: sketch-specific "how to draw" guidance absent, but conceptual reframes are strong enough for PASS on the 4 standard criteria.
+
+  Sample 5 (STRESS_FRUSTRATION diagram):
+    raw:   或許可以思考環境訊號如何影響遠端工作者的心理狀態和工作效率，而不是它們的具體形式。
+    final: 或許可以思考環境訊號如何影響遠端工作者的心理狀態和工作效率，而不是它們的具體形式。
+    criteria: 流暢=PASS/建議=PASS/角度=PASS/長度=PASS  → PASS
+    notes: No conversion needed. Clean reframe: explicitly redirects from "concrete form of signals" to psychological impact — ideal angle shift. 1 sentence.
+
+  Total: 5/5 on 4 standard criteria (流暢繁中 / 建議性語氣 / 角度轉換 / 長度合理).
+  S4 has secondary note: sketch-specific "describe how to draw" detail is weak — to be addressed by sketch-specific prompt template in Task 7.
+
+revision_history:
+  - 2026-05-18 initial lock attempt: Llama 3.1 8B (3/5 pass)
+  - 2026-05-18 revision: switched to Qwen 2.5 14B + OpenCC s2twp (5/5 pass on 4 standard criteria)
+notes: |
+  Switched from Llama 3.1 8B (3/5) to Qwen 2.5 14B + OpenCC s2twp for better
+  Chinese quality + Taiwan localization. Qwen defaults to Simplified Chinese
+  but OpenCC s2twp deterministically converts to Traditional + region vocabulary.
+
+  M1 16GB will swap on 14B (8.5 GB model + system overhead),
+  inference speed ~5-15 tokens/sec acceptable for 1-3 sentence outputs.
+
+  frustration_repeat_threshold changed from 2/15s (lock-screw scenario) to 2/5min
+  (SC02-EC cognitive task) — see puzzle_vars_default.yaml.
+
+  Concern for future Task 7: S4 sketch modality did not produce "how to draw"
+  guidance — prompt engineering needed to elicit modality-specific drawing hints.
+  S2 OpenCC converted 聯繫→聯絡; Taiwan usage prefers 聯繫 in this context —
+  consider adding a post-processing glossary override if this recurs.

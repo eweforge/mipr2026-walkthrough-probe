@@ -1,0 +1,17 @@
+{"role": "system", "marker": "interview_init", "filtered_question_ids": ["Q1", "Q2", "Q4", "Q6", "Q7"], "snapshot_keys": ["run_id", "persona", "condition", "n_signals", "event_count", "session_started_at_ms", "modality_switches", "reference_opens", "interventions", "stuck_episodes", "phase2_transition_ts", "stroke_counts", "notes", "phase2_selections"]}
+{"action": "提問", "question_id": "Q1", "text": "Phase 1 你列了 8 個訊號:安靜、植物、音樂、簡單環境佈置、乾淨的桌子、電腦、環境光、椅子。當時是什麼讓你覺得「夠了 / 可以進下一階段」?(想到的、覺得的、看到的都可以)"}
+{"role": "user", "answer": "想不到還有什麼了，回答完後就進入下一個階段。", "for_question": "Q1"}
+{"role": "llm_decision", "decision": {"action": "下一題", "question_id": "Q2"}}
+{"action": "提問", "question_id": "Q2", "text": "Phase 2 你挑了:安靜、環境光、乾淨的桌子(按挑選順序)。第一個挑的是「安靜」,為什麼先挑這個?(因為比較重要 / 先看到 / 容易說明 都可以,沒有對錯)"}
+{"role": "user", "answer": "對我而言，我覺得自己是一個非常需要空間的人，因此安靜才能有辦法讓我專心做事情。", "for_question": "Q2"}
+{"role": "llm_decision", "decision": {"action": "下一題", "question_id": "Q4"}}
+{"action": "提問", "question_id": "Q4", "text": "你在 任務開始約 2 分 50 秒時開了『文獻摘要』。當時是什麼讓你想看?看了之後對你的想法有影響嗎?"}
+{"role": "user", "answer": "好奇點點看，然後幫助我想到了椅子跟光線的問題，不然我只想到，安靜、植物、音樂、簡單環境佈置、乾淨的桌子和電腦就不知道還有什麼了。", "for_question": "Q4"}
+{"role": "llm_decision", "decision": {"action": "下一題", "question_id": "Q6"}}
+{"action": "提問", "question_id": "Q6", "text": "今天 task 之外有什麼可能影響你的狀態?(睡眠、心情、最近的事都可以)"}
+{"role": "user", "answer": "睡眠比較不充足，熬夜居多，會覺得很心煩", "for_question": "Q6"}
+{"role": "llm_decision", "decision": {"action": "下一題", "question_id": "Q7"}}
+{"action": "提問", "question_id": "Q7", "text": "走查中有什麼出乎意料的事嗎?(介面反應怪 / 介入時機不對 / 你想做但做不到的事)"}
+{"role": "user", "answer": "Phase 1 寫完便利貼之後，進入Phase 2 我原先的前三名是安靜、環境光、椅子，但是我發現椅子我點不下去，於是我就只好找相近的寫下去連動到跟椅子有關。", "for_question": "Q7"}
+{"role": "llm_decision", "decision": {"action": "下一題", "question_id": "(結束)"}}
+{"action": "結束"}

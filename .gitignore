@@ -1,0 +1,25 @@
+# Credentials — never commit
+.env
+.env.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Screen recordings (large binaries; not part of the released evidence base)
+*.mov
+*.MOV
+*.mp4

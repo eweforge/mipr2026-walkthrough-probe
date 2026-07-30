@@ -1,0 +1,78 @@
+{
+  "_note": "2026-05-19 重寫:從『強迫物理動作回答』改為『接受 cognitive recall + artifact context』。原版過度擴展 anti-self-report 原則,把『我那時在想 X』也當可疑,導致 user 答得很怪、資料品質低。新版允許思考過程描述,僅排除『我覺得 X 很好 / 不好』這種自我評斷。",
+  "baseline": [
+    {
+      "id": "Q1",
+      "main": "Phase 1 你列了 {n_signals} 個訊號:{notes_summary}。當時是什麼讓你覺得「夠了 / 可以進下一階段」?(想到的、覺得的、看到的都可以)",
+      "probe_1": "簡短一句即可,例如「想不到更多了」、「覺得這些已經涵蓋」、「想偷懶」也算。",
+      "probe_2": "若記不起來,說「忘了」或「沒特別想」即可。"
+    },
+    {
+      "id": "Q2",
+      "condition": "phase2_reached",
+      "main": "Phase 2 你挑了:{phase2_picks_summary}(按挑選順序)。第一個挑的是「{phase2_first_pick}」,為什麼先挑這個?(因為比較重要 / 先看到 / 容易說明 都可以,沒有對錯)",
+      "probe_1": "一句理由即可。",
+      "probe_2": "若忘了,說「忘了」即可。"
+    },
+    {
+      "id": "Q3",
+      "condition": "modality_switch_count > 0",
+      "main": "你在 {modality_switch_ts}{modality_switch_summary}。當時是什麼讓你想換?換完之後有不同的感覺或做法嗎?",
+      "probe_1": "可以是「想試試這個功能」、「文字寫不下了」、「覺得畫圖比較直覺」之類。",
+      "probe_2": "若只是好奇隨手點,說「就點點看」即可。"
+    },
+    {
+      "id": "Q4",
+      "condition": "reference_browse_count > 0",
+      "main": "你在 {reference_open_ts}開了{reference_type}。當時是什麼讓你想看?看了之後對你的想法有影響嗎?",
+      "probe_1": "可以是「想找靈感」、「不知道方向」、「只是好奇」等。",
+      "probe_2": "若沒實際看內容,說「只是點開試試」即可。"
+    },
+    {
+      "id": "Q5",
+      "condition": "stuck_episode_count > 0",
+      "main": "系統在 {stuck_episode_ts} 判定你進入卡關狀態。你那時的想法 / 狀態是什麼?(在想新方向、反覆比較、發呆、被干擾都可以)",
+      "probe_1": "簡短描述當下心思在哪。",
+      "probe_2": "若沒印象,說「沒注意」即可。"
+    },
+    {
+      "id": "Q6",
+      "main": "今天 task 之外有什麼可能影響你的狀態?(睡眠、心情、最近的事都可以)",
+      "probe_1": "舉一個具體例子即可。",
+      "probe_2": "若覺得沒特別影響,說「沒特別影響」即可。"
+    },
+    {
+      "id": "Q7",
+      "main": "走查中有什麼出乎意料的事嗎?(介面反應怪 / 介入時機不對 / 你想做但做不到的事)",
+      "probe_1": "舉一個具體 case 即可。",
+      "probe_2": "若沒有,說「沒有特別問題」即可。"
+    }
+  ],
+  "intervention_additional": [
+    {
+      "id": "Q5_prime",
+      "condition": "intervention_count > 0",
+      "main": "剛才系統在{intervention_ts}給出的介入,內容是:「{intervention_text}」。當時你在想 / 做什麼?看到的瞬間感覺如何?",
+      "probe_1": "可以是「正打到一半被打斷」、「想到不錯的方向」、「覺得不適用」等。",
+      "probe_2": "若忘了,說「忘了」即可。"
+    },
+    {
+      "id": "Q8",
+      "condition": "intervention_count > 0",
+      "main": "看到剛才那個介入後,你怎麼處理?(採用了它的方向 / 部分參考 / 完全忽略 / 暫停想一下)為什麼這樣選?",
+      "probe_1": "選擇 + 一句原因即可。",
+      "probe_2": "若忘了,說「忘了」即可。"
+    },
+    {
+      "id": "Q9",
+      "condition": "intervention_count > 0",
+      "main": "剛才那個介入之後幾分鐘內,你寫的內容方向有變化嗎?(改方向 / 新增 / 刪除 / 無變化)是什麼讓你做這個變動 / 不變動?",
+      "probe_1": "簡短描述變化 + 一句原因。",
+      "probe_2": "若無變化,說「無變化」即可。"
+    }
+  ],
+  "vague_detection_rules": {
+    "skip_when": "回答有具體名詞 / 動詞 / cognitive recall(我在想 X / 我覺得夠了 / 為了 Y)/ 誠實 reporting(忘了 / 沒做)/ 點出問題本身有問題 → 直接下一題",
+    "probe_when": "回答完全空白 / 純標點 / placeholder(測試 / 嗯)/ 完全不對應問題語境"
+  }
+}

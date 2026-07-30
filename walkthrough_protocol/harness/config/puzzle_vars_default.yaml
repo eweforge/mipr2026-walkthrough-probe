@@ -1,0 +1,54 @@
+# 8 個 puzzle vars 預設值(對應 paper §3.8 Table 5)
+# 變更紀錄寫入 changelog 區段
+
+hint_delay_ms: 350                     # E.1 提示延遲
+hesitation_threshold_ms: 3000          # E.2 STRESS_HESITATION 觸發
+reference_browse_threshold_count: 2    # E.3 active_observation 觸發
+frustration_repeat_threshold:          # E.4 STRESS_FRUSTRATION 觸發
+  count: 2
+  window_minutes: 5                    # 變更:從原鎖螺絲場景 15 秒 → 5 分鐘
+ai_intervention_enabled: true          # E.5 介入路徑 vs baseline 路徑
+intervention_timing_phase: both        # E.6 phase 1 / phase 2 / both / random
+intervention_modality: match_user      # E.7 同步 user 模態
+intervention_acceptance_threshold: 0.33  # E.8 P02 接受介入機率 uniform prior
+
+# 介入頻率上限(V2-2d / V2-5e)
+max_interventions_per_run: 3
+intervention_cooldown_minutes: 5
+
+# 情緒訊號門檻(V2-5b)
+rapid_retry:
+  cycles: 3
+  window_seconds: 30
+  similarity_threshold: 0.3              # Levenshtein distance / length
+large_delete:
+  threshold_ratio: 0.8                   # 80% of session content
+type_then_cancel:
+  count: 2
+  window_seconds: 60
+  min_chars: 5
+
+# Window review timing(production:V2-5a 規格)
+failure_window_review_seconds: 300       # 每 5 分鐘檢查 STRESS_FAILURE
+server_review_interval_seconds: 30       # server 每 30 秒 tick 一次 review
+
+# E005 ACTIVE_OBSERVATION 嚴格觸發(2026-05-19 新增 — paper §3.4 strict 解讀)
+# Spec dwell 是 3000ms (跟 E002 共用),但 ACTIVE_OBSERVATION 需「策略性深度觀察」,
+# 用更長閾值(8 秒)區別於 hesitation。每次開 ref 前 dwell 必須超過此值才算合格
+active_observation_dwell_ms: 8000
+
+# STRESS_FRUSTRATION strict recovery(2026-05-19 新增,第 15 條 transition)
+# 條件:連續 N 個 window fluent + 該 window 無新 failure entry + 無新 emotion signal
+frustration_recovery_consecutive_windows: 2
+
+# No-input HESITATION(2026-05-19 新增 — E002 修正)
+# Spec E002「表達前 dwell 過長」原本只在 first keystroke 時檢查;若 user 永遠不輸入,
+# 等於 E002 永不觀察。此值決定 BASELINE 中從未輸入後多久要觸發 HESITATION(透過 window review)
+no_input_hesitation_seconds: 30
+
+mode_label: PRODUCTION
+
+changelog:
+  - date: 2026-05-18
+    change: frustration_repeat_threshold 從 2/15秒 改 2/5分鐘
+    reason: 場景從鎖螺絲(週期 12 秒/顆)換為 SC02-EC two-phase cognitive task(認知週期慢)

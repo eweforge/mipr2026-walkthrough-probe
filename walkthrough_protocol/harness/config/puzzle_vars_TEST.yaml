@@ -1,0 +1,50 @@
+# TEST MODE puzzle vars — 所有 threshold 縮短,讓 5 分鐘內可跑遍全部功能
+# 跟 puzzle_vars_default.yaml 結構一致,僅數值不同
+# 正式跑走查請改用 --production 旗標或不加 --test
+
+hint_delay_ms: 100                     # 提示延遲(test:極短)
+hesitation_threshold_ms: 1500          # STRESS_HESITATION 觸發(test: 1.5 秒即觸發)
+reference_browse_threshold_count: 1    # active_observation 觸發
+frustration_repeat_threshold:          # STRESS_FRUSTRATION 觸發
+  count: 1                             # test:1 次 failure 即可
+  window_minutes: 0.5                  # test:30 秒窗格
+ai_intervention_enabled: true
+intervention_timing_phase: both
+intervention_modality: match_user
+intervention_acceptance_threshold: 0.33
+
+# 介入頻率上限(test:寬鬆,可看多次介入)
+max_interventions_per_run: 5
+intervention_cooldown_minutes: 0.1     # test:6 秒冷卻
+
+# 情緒訊號門檻(test:都放低)
+rapid_retry:
+  cycles: 2                            # test:2 次循環即觸發
+  window_seconds: 15
+  similarity_threshold: 0.5
+large_delete:
+  threshold_ratio: 0.3                 # test:刪掉 30% 即觸發
+type_then_cancel:
+  count: 1                             # test:1 次即觸發
+  window_seconds: 30
+  min_chars: 3                         # test:打 3 字 + undo 即觸發
+
+# Window review timing(test:加快)
+failure_window_review_seconds: 15      # test:每 15 秒檢查 STRESS_FAILURE(production: 300)
+server_review_interval_seconds: 3      # test:server 每 3 秒 tick 一次 review(production: 30)
+
+# E005 ACTIVE_OBSERVATION 嚴格觸發 — test 縮短
+active_observation_dwell_ms: 4000      # test:4 秒(production: 8000)
+
+# STRESS_FRUSTRATION strict recovery — test 加快
+frustration_recovery_consecutive_windows: 2  # test:跟 production 一樣(已是最低合理值)
+
+# No-input HESITATION(test 縮短)
+no_input_hesitation_seconds: 10      # test:10 秒(production: 30)
+
+mode_label: TEST                        # UI banner 顯示
+
+changelog:
+  - date: 2026-05-18
+    change: 建立 TEST MODE 設定檔
+    reason: smoke test 需要 5 分鐘內跑遍 STRESS_FAILURE / FRUSTRATION / REJECTION / 介入 / 訪談 全部功能
