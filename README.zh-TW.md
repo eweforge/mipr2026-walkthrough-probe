@@ -3,7 +3,7 @@
 **Paper**: Surfacing Stress Subtypes through Cognitive-Variation-Conditioned Agentic LLM
 Co-Ideation: A Walkthrough Probe of Behavioral Trajectories
 **Authors**: Siao-Rou Jheng, Ya-Chen Chang, Teng-Wen Chang (NYUST)
-**Submission ID**: 2026219553
+**DOI**: [10.1109/MIPR70517.2026.00073](https://doi.org/10.1109/MIPR70517.2026.00073)
 
 [English version](README.md)
 
@@ -147,6 +147,7 @@ prompt_version（v1.0）、8 個 puzzle variables、Wizard rate-limiting、
 ├── README.zh-TW.md                    ← 本檔
 ├── CHANGES_SINCE_PAPER.md             投稿後這份程式碼還改了什麼
 ├── CHANGES_SINCE_PAPER.zh-TW.md       同上，繁體中文
+├── CITATION.cff                       引用格式（GitHub「Cite this repository」）
 └── walkthrough_protocol/              走查工具與資料（相對路徑保持原狀，可直接執行）
     ├── harness/                       核心 instrument
     │   ├── fsm_observer.py            八狀態 FSM（論文 Fig 2）
@@ -227,7 +228,11 @@ N=2、single-designer enactment 之限制）。因此 `runs/` 內的行為日誌
 
 ## 授權與引用
 
-程式碼與資料供論文審查與學術重製使用。引用請用論文正式書目資訊。
+程式碼與資料供論文審查與學術重製使用。引用請用論文正式書目資訊：
+
+> Jheng, S.-R., Chang, Y.-C., & Chang, T.-W. (2026). Surfacing stress subtypes through cognitive-variation-conditioned agentic LLM co-ideation: A walkthrough probe of behavioral trajectories. In *2026 IEEE International Conference on Multimedia Information Processing and Retrieval (MIPR)*. IEEE. https://doi.org/10.1109/MIPR70517.2026.00073
+
+GitHub 頁面右側的 **Cite this repository** 按鈕（來自 `CITATION.cff`）可直接複製 APA 與 BibTeX 格式。
 
 ### 第三方素材
 

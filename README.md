@@ -5,7 +5,7 @@
 **Siao-Rou Jheng, Ya-Chen Chang, Teng-Wen Chang** — National Yunlin University of
 Science and Technology, Douliu, Taiwan
 
-*A Walkthrough Probe of Behavioral Trajectories* · IEEE MIPR 2026 · Submission 2026219553
+*A Walkthrough Probe of Behavioral Trajectories* · IEEE MIPR 2026 · DOI: [10.1109/MIPR70517.2026.00073](https://doi.org/10.1109/MIPR70517.2026.00073)
 
 [繁體中文說明](README.zh-TW.md)
 
@@ -142,6 +142,7 @@ thresholds.
 ├── README.md                          this file
 ├── README.zh-TW.md                    Traditional Chinese version
 ├── CHANGES_SINCE_PAPER.md             what changed in the code after submission
+├── CITATION.cff                       how to cite (GitHub "Cite this repository")
 └── walkthrough_protocol/              relative paths preserved — runs as-is
     ├── harness/                       the instrument
     │   ├── fsm_observer.py            eight-state FSM (Fig. 2)
@@ -215,7 +216,12 @@ paper's evidence base and subject to participant privacy.
 ## License and attribution
 
 The code and data are released for peer review and academic reproduction. Please cite
-the paper's published bibliographic record.
+the paper:
+
+> Jheng, S.-R., Chang, Y.-C., & Chang, T.-W. (2026). Surfacing stress subtypes through cognitive-variation-conditioned agentic LLM co-ideation: A walkthrough probe of behavioral trajectories. In *2026 IEEE International Conference on Multimedia Information Processing and Retrieval (MIPR)*. IEEE. https://doi.org/10.1109/MIPR70517.2026.00073
+
+GitHub's **Cite this repository** button (from `CITATION.cff`) gives the same reference
+in APA and BibTeX.
 
 The six walkthrough stimulus images in
 `walkthrough_protocol/frontend/public/ref-images/` are sourced from Pexels and

@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this instrument or data, please cite the paper listed under preferred-citation."
+title: "Walkthrough instrument and behavioral logs for the MIPR 2026 paper on behavior-log-based stress subtype recognition"
+type: software
+authors:
+  - family-names: Jheng
+    given-names: Siao-Rou
+    affiliation: "National Yunlin University of Science and Technology"
+  - family-names: Chang
+    given-names: Ya-Chen
+    affiliation: "National Yunlin University of Science and Technology"
+  - family-names: Chang
+    given-names: Teng-Wen
+    affiliation: "National Yunlin University of Science and Technology"
+repository-code: "https://github.com/eweforge/mipr2026-walkthrough-probe"
+date-released: 2026-07-30
+preferred-citation:
+  type: conference-paper
+  title: "Surfacing Stress Subtypes through Cognitive-Variation-Conditioned Agentic LLM Co-Ideation: A Walkthrough Probe of Behavioral Trajectories"
+  authors:
+    - family-names: Jheng
+      given-names: Siao-Rou
+    - family-names: Chang
+      given-names: Ya-Chen
+    - family-names: Chang
+      given-names: Teng-Wen
+  collection-title: "2026 IEEE International Conference on Multimedia Information Processing and Retrieval (MIPR)"
+  publisher:
+    name: IEEE
+  year: 2026
+  doi: "10.1109/MIPR70517.2026.00073"
